@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luxury QR Studio Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <!-- QRCode.js library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0a0a0f;
+      color: #e8edff;
+      transition: background 0.4s, color 0.3s;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.light {
+      background: #f5f2ed;
+      color: #1a1a2e;
+    }
+    /* Luxury Gold Glassmorphism */
+    .glass-gold {
+      background: rgba(20, 18, 14, 0.65);
+      backdrop-filter: blur(20px) saturate(190%);
+      -webkit-backdrop-filter: blur(20px) saturate(190%);
+      border: 1px solid rgba(212, 175, 55, 0.15);
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.8), inset 0 1px 0 rgba(212, 175, 55, 0.08);
+      border-radius: 32px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    body.light .glass-gold {
+      background: rgba(255, 252, 245, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      box-shadow: 0 12px 30px -8px rgba(0,0,0,0.1);
+    }
+    .glass-card {
+      background: rgba(20, 18, 14, 0.4);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.06);
+      border-radius: 24px;
+      transition: all 0.3s;
+    }
+    body.light .glass-card {
+      background: rgba(255, 252, 245, 0.5);
+      border-color: rgba(212, 175, 55, 0.1);
+    }
+    .glass-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px -12px rgba(212, 175, 55, 0.15); }
+    /* Gold gradients */
+    .gold-text {
+      background: linear-gradient(135deg, #d4af37, #f5e56b, #b8860b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gold-grad {
+      background: linear-gradient(145deg, #d4af37, #b8860b);
+    }
+    .gold-glow {
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.15), 0 0 80px rgba(212, 175, 55, 0.05);
+    }
+    .glow-btn-gold {
+      background: linear-gradient(145deg, #d4af37, #b8860b);
+      box-shadow: 0 4px 24px rgba(212, 175, 55, 0.3);
+      transition: all 0.3s ease;
+      border: none; color: #0a0a0f; font-weight: 700;
+      padding: 0.7rem 2rem; border-radius: 40px; cursor: pointer;
+    }
+    .glow-btn-gold:hover { transform: scale(1.03); box-shadow: 0 8px 34px rgba(212, 175, 55, 0.5); }
+    .glow-btn-gold:active { transform: scale(0.97); }
+    .glow-btn-outline-gold {
+      background: transparent; border: 1.5px solid rgba(212, 175, 55, 0.4);
+      color: #d4af37; transition: all 0.3s;
+      padding: 0.5rem 1.4rem; border-radius: 40px; cursor: pointer;
+    }
+    .glow-btn-outline-gold:hover { background: rgba(212, 175, 55, 0.1); border-color: #d4af37; }
+    input, select {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(212, 175, 55, 0.1);
+      color: #e8edff;
+      border-radius: 24px;
+      padding: 0.7rem 1.2rem;
+      width: 100%;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+    body.light input, body.light select {
+      background: rgba(255,255,255,0.4);
+      color: #1a1a2e;
+      border-color: rgba(212, 175, 55, 0.2);
+    }
+    input:focus, select:focus {
+      outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+    .stat-chip {
+      background: rgba(212, 175, 55, 0.08);
+      border-radius: 40px;
+      padding: 0.2rem 1rem;
+      font-size: 0.7rem;
+      border: 1px solid rgba(212, 175, 55, 0.1);
+      white-space: nowrap;
+    }
+    .qr-preview {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 280px; padding: 1.5rem;
+      background: rgba(255,255,255,0.02);
+      border-radius: 24px;
+      border: 1px dashed rgba(212, 175, 55, 0.15);
+    }
+    .qr-preview img, .qr-preview canvas { max-width: 100%; max-height: 300px; }
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
+      padding: 0.8rem 1.8rem; border-radius: 40px;
+      background: rgba(10,10,15,0.92); backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.8);
+      transition: all 0.4s; transform: translateY(100px); opacity: 0;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .particles {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: radial-gradient(1px 1px at 20% 30%, rgba(212,175,55,0.15), transparent),
+                        radial-gradient(1px 1px at 40% 70%, rgba(212,175,55,0.10), transparent),
+                        radial-gradient(1px 1px at 70% 20%, rgba(212,175,55,0.12), transparent);
+      background-size: 200px 200px;
+    }
+    .content { position: relative; z-index: 2; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 12px; }
+    .template-card { cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .template-card:hover { border-color: rgba(212, 175, 55, 0.3); transform: translateY(-2px); }
+    .template-card.active { border-color: #d4af37; background: rgba(212, 175, 55, 0.05); }
+    .color-picker { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(212,175,55,0.2); cursor: pointer; padding: 0; }
+    .font-playfair { font-family: 'Playfair Display', serif; }
+  </style>
+</head>
+<body>
+  <div class="particles"></div>
+  <div id="toast" class="toast">✨ QR Code Generated</div>
+
+  <div class="content max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- HEADER -->
+    <header class="glass-gold px-6 py-4 flex flex-wrap items-center justify-between rounded-[40px]">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl gold-grad flex items-center justify-center text-black text-2xl shadow-lg"><i class="fas fa-qrcode"></i></div>
+        <div>
+          <span class="text-xl font-bold gold-text font-playfair">Luxury QR Studio</span>
+          <span class="text-[10px] opacity-40 block -mt-0.5">Pro</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <button id="themeToggle" class="px-3 py-1.5 rounded-full glass-card hover:bg-white/5 transition"><i class="fas fa-moon"></i></button>
+        <span class="w-8 h-8 rounded-full gold-grad flex items-center justify-center text-black font-bold text-sm">L</span>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <div class="text-center space-y-2 py-4">
+      <h1 class="text-4xl md:text-5xl font-playfair gold-text font-bold">Generate Beautiful QR Codes</h1>
+      <p class="text-gray-400 max-w-2xl mx-auto">Paste any link, customize your QR code, and download in high quality.</p>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+      <!-- LEFT: Input + Customization -->
+      <div class="lg:col-span-3 glass-gold p-6 rounded-[32px] space-y-5">
+        <div>
+          <label class="text-sm opacity-60 font-medium">🔗 Enter URL or Text</label>
+          <div class="flex gap-3 mt-1">
+            <input id="urlInput" class="flex-1" placeholder="https://example.com" value="https://github.com" />
+            <button id="generateBtn" class="glow-btn-gold px-6"><i class="fas fa-wand-magic-sparkles mr-2"></i>Generate</button>
+          </div>
+        </div>
+
+        <!-- Smart Detection -->
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="https://youtube.com">YouTube</span>
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="https://instagram.com">Instagram</span>
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="https://wa.me/923001234567">WhatsApp</span>
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="https://maps.google.com">Google Maps</span>
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="https://github.com">GitHub</span>
+          <span class="stat-chip cursor-pointer hover:bg-gold/10" data-url="mailto:hello@example.com">Email</span>
+        </div>
+
+        <!-- Customization -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div><label class="text-xs opacity-50">Size</label>
+            <select id="qrSize" class="text-sm rounded-full py-1.5 px-3">
+              <option value="100">Small</option>
+              <option value="200">Medium</option>
+              <option value="300" selected>Large</option>
+              <option value="400">Ultra HD</option>
+            </select>
+          </div>
+          <div><label class="text-xs opacity-50">Style</label>
+            <select id="qrStyle" class="text-sm rounded-full py-1.5 px-3">
+              <option value="classic">Classic</option>
+              <option value="rounded">Rounded</option>
+              <option value="dots">Dots</option>
+              <option value="luxury" selected>Luxury</option>
+              <option value="modern">Modern</option>
+            </select>
+          </div>
+          <div><label class="text-xs opacity-50">QR Color</label>
+            <input type="color" id="qrColor" class="color-picker" value="#d4af37" />
+          </div>
+          <div><label class="text-xs opacity-50">Background</label>
+            <input type="color" id="bgColor" class="color-picker" value="#0a0a0f" />
+          </div>
+        </div>
+
+        <!-- Logo Upload -->
+        <div class="flex items-center gap-3">
+          <label class="text-xs opacity-50">Add Logo</label>
+          <input type="file" id="logoInput" accept="image/*" class="text-xs bg-black/20 border border-gold/10 rounded-full py-1 px-3 w-auto" />
+          <button id="clearLogoBtn" class="text-xs text-red-400 hover:text-red-300">Clear</button>
+        </div>
+
+        <!-- Templates -->
+        <div>
+          <p class="text-xs opacity-50 mb-2">✨ Premium Templates</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="template-card stat-chip px-4 py-1.5 active" data-template="default">Classic</span>
+            <span class="template-card stat-chip px-4 py-1.5" data-template="business">Business</span>
+            <span class="template-card stat-chip px-4 py-1.5" data-template="social">Social</span>
+            <span class="template-card stat-chip px-4 py-1.5" data-template="payment">Payment</span>
+            <span class="template-card stat-chip px-4 py-1.5" data-template="wifi">WiFi</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: QR Preview -->
+      <div class="lg:col-span-2 glass-gold p-6 rounded-[32px] flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-semibold text-sm"><i class="fas fa-eye gold-text mr-2"></i>Preview</h3>
+          <div class="flex gap-2 text-xs">
+            <button id="downloadPng" class="stat-chip cursor-pointer hover:bg-gold/10"><i class="fas fa-image mr-1"></i>PNG</button>
+            <button id="downloadJpg" class="stat-chip cursor-pointer hover:bg-gold/10"><i class="fas fa-file-image mr-1"></i>JPG</button>
+            <button id="downloadSvg" class="stat-chip cursor-pointer hover:bg-gold/10"><i class="fas fa-code mr-1"></i>SVG</button>
+          </div>
+        </div>
+        <div id="qrPreview" class="qr-preview flex-1 gold-glow">
+          <div class="text-center text-gray-500">
+            <i class="fas fa-qrcode text-6xl opacity-20"></i>
+            <p class="text-sm mt-2 opacity-40">Enter a URL and click Generate</p>
+          </div>
+        </div>
+        <div class="flex justify-between mt-3 text-xs opacity-40">
+          <span id="qrInfo">Ready</span>
+          <span id="qrSizeInfo">300x300</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORY SECTION -->
+    <div class="glass-gold p-6 rounded-[32px]">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-sm"><i class="fas fa-clock gold-text mr-2"></i>QR History</h3>
+        <button id="clearHistoryBtn" class="text-xs text-red-400 hover:text-red-300">Clear All</button>
+      </div>
+      <div id="historyList" class="flex flex-wrap gap-3 max-h-40 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    // =============================================================
+    // LUXURY QR STUDIO PRO - Single File HTML
+    // =============================================================
+
+    (function() {
+      "use strict";
+
+      // --- DOM refs ---
+      const urlInput = document.getElementById('urlInput');
+      const generateBtn = document.getElementById('generateBtn');
+      const qrPreview = document.getElementById('qrPreview');
+      const qrSize = document.getElementById('qrSize');
+      const qrStyle = document.getElementById('qrStyle');
+      const qrColor = document.getElementById('qrColor');
+      const bgColor = document.getElementById('bgColor');
+      const logoInput = document.getElementById('logoInput');
+      const clearLogoBtn = document.getElementById('clearLogoBtn');
+      const qrInfo = document.getElementById('qrInfo');
+      const qrSizeInfo = document.getElementById('qrSizeInfo');
+      const historyList = document.getElementById('historyList');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const toast = document.getElementById('toast');
+      const themeToggle = document.getElementById('themeToggle');
+
+      // Download buttons
+      const downloadPng = document.getElementById('downloadPng');
+      const downloadJpg = document.getElementById('downloadJpg');
+      const downloadSvg = document.getElementById('downloadSvg');
+
+      // --- State ---
+      let currentQrCode = null;
+      let currentCanvas = null;
+      let logoDataUrl = null;
+      let history = JSON.parse(localStorage.getItem('qrHistory') || '[]');
+      let darkMode = true;
+
+      // --- Toast ---
+      function showToast(msg, dur = 2200) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), dur);
+      }
+
+      // --- Theme ---
+      themeToggle.addEventListener('click', () => {
+        darkMode = !darkMode;
+        document.body.classList.toggle('light', !darkMode);
+        themeToggle.innerHTML = darkMode ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+        localStorage.setItem('theme', darkMode ? 'dark' : 'light');
+        // Update bg color picker
+        bgColor.value = darkMode ? '#0a0a0f' : '#f5f2ed';
+        generateQR();
+      });
+      if (localStorage.getItem('theme') === 'light') { darkMode = false; document.body.classList.add('light'); themeToggle.innerHTML = '<i class="fas fa-sun"></i>'; bgColor.value = '#f5f2ed'; }
+
+      // --- Smart detection chips ---
+      document.querySelectorAll('[data-url]').forEach(el => {
+        el.addEventListener('click', () => {
+          urlInput.value = el.dataset.url;
+          generateQR();
+        });
+      });
+
+      // --- Template chips ---
+      document.querySelectorAll('.template-card').forEach(el => {
+        el.addEventListener('click', function() {
+          document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          const style = this.dataset.template;
+          const styleMap = {
+            'default': 'classic',
+            'business': 'luxury',
+            'social': 'rounded',
+            'payment': 'dots',
+            'wifi': 'modern'
+          };
+          qrStyle.value = styleMap[style] || 'classic';
+          generateQR();
+          showToast('✨ Template applied: ' + style.charAt(0).toUpperCase() + style.slice(1));
+        });
+      });
+
+      // --- Logo handling ---
+      logoInput.addEventListener('change', function(e) {
+        if (this.files && this.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            logoDataUrl = ev.target.result;
+            generateQR();
+            showToast('🖼️ Logo added');
+          };
+          reader.readAsDataURL(this.files[0]);
+        }
+      });
+      clearLogoBtn.addEventListener('click', () => {
+        logoDataUrl = null;
+        logoInput.value = '';
+        generateQR();
+        showToast('🗑️ Logo removed');
+      });
+
+      // --- Color changes ---
+      qrColor.addEventListener('input', generateQR);
+      bgColor.addEventListener('input', generateQR);
+      qrSize.addEventListener('change', generateQR);
+      qrStyle.addEventListener('change', generateQR);
+
+      // --- Generate QR ---
+      function generateQR() {
+        const url = urlInput.value.trim();
+        if (!url) {
+          qrPreview.innerHTML = `<div class="text-center text-gray-500"><i class="fas fa-qrcode text-6xl opacity-20"></i><p class="text-sm mt-2 opacity-40">Enter a URL</p></div>`;
+          return;
+        }
+
+        const size = parseInt(qrSize.value);
+        const style = qrStyle.value;
+        const fgColor = qrColor.value;
+        const bgColorVal = bgColor.value;
+        const isDark = darkMode;
+
+        // Clear preview
+        qrPreview.innerHTML = '';
+
+        // Create container
+        const container = document.createElement('div');
+        container.style.position = 'relative';
+        container.style.display = 'inline-block';
+
+        // Generate QR using QRCode.js
+        const qrDiv = document.createElement('div');
+        qrDiv.id = 'qrcode-container';
+        container.appendChild(qrDiv);
+
+        // Generate
+        const qrOptions = {
+          width: size,
+          height: size,
+          colorDark: fgColor,
+          colorLight: bgColorVal,
+          correctLevel: QRCode.CorrectLevel.H
+        };
+
+        // For style variations, we use the library's built-in rendering
+        // and then apply CSS filters for styles
+        const qrCode = new QRCode(qrDiv, {
+          text: url,
+          width: size,
+          height: size,
+          colorDark: fgColor,
+          colorLight: bgColorVal,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        // Get the canvas element
+        const canvas = qrDiv.querySelector('canvas');
+        if (!canvas) {
+          qrPreview.innerHTML = '<p class="text-red-400">Error generating QR code</p>';
+          return;
+        }
+
+        currentCanvas = canvas;
+
+        // Apply style via canvas manipulation
+        applyStyle(canvas, style, fgColor, bgColorVal);
+
+        // Add logo if present
+        if (logoDataUrl) {
+          const logoImg = document.createElement('img');
+          logoImg.src = logoDataUrl;
+          logoImg.style.position = 'absolute';
+          logoImg.style.top = '50%';
+          logoImg.style.left = '50%';
+          logoImg.style.transform = 'translate(-50%, -50%)';
+          logoImg.style.width = (size * 0.25) + 'px';
+          logoImg.style.height = (size * 0.25) + 'px';
+          logoImg.style.borderRadius = '12px';
+          logoImg.style.background = bgColorVal;
+          logoImg.style.padding = '6px';
+          logoImg.style.boxShadow = '0 8px 24px rgba(0,0,0,0.3)';
+          logoImg.style.objectFit = 'contain';
+          logoImg.style.border = '2px solid ' + fgColor;
+          container.appendChild(logoImg);
+        }
+
+        qrPreview.appendChild(container);
+
+        // Update info
+        qrInfo.textContent = `QR for: ${url.length > 30 ? url.slice(0,30)+'...' : url}`;
+        qrSizeInfo.textContent = `${size}x${size}`;
+
+        // Save to history
+        saveToHistory(url, size);
+
+        // Store for download
+        currentQrCode = { url, size, style, fgColor, bgColorVal, canvas };
+        showToast('✅ QR Code generated!');
+      }
+
+      // --- Apply style to canvas ---
+      function applyStyle(canvas, style, fg, bg) {
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+
+        // For dot style: we'll modify pixels based on pattern
+        if (style === 'dots') {
+          for (let i = 0; i < data.length; i += 4) {
+            // If pixel is foreground color (not background)
+            const r = data[i], g = data[i+1], b = data[i+2];
+            const isFg = (r < 100 && g < 100 && b < 100) || 
+                          (Math.abs(r - parseInt(fg.slice(1,3),16)) < 30 &&
+                           Math.abs(g - parseInt(fg.slice(3,5),16)) < 30 &&
+                           Math.abs(b - parseInt(fg.slice(5,7),16)) < 30);
+            if (isFg) {
+              // Make dots smaller by setting some pixels to background
+              const x = (i/4) % canvas.width;
+              const y = Math.floor((i/4) / canvas.width);
+              if ((x % 3 === 0 && y % 3 === 0) || (x % 3 === 1 && y % 3 === 1)) {
+                // Keep as is
+              } else {
+                // Set to background
+                const bgR = parseInt(bg.slice(1,3),16);
+                const bgG = parseInt(bg.slice(3,5),16);
+                const bgB = parseInt(bg.slice(5,7),16);
+                data[i] = bgR; data[i+1] = bgG; data[i+2] = bgB;
+              }
+            }
+          }
+          ctx.putImageData(imageData, 0, 0);
+        }
+
+        // Rounded style: add rounded corners via a mask (simplified)
+        if (style === 'rounded') {
+          // Apply a subtle rounding effect by drawing a rounded rect over it
+          const w = canvas.width, h = canvas.height;
+          const radius = w * 0.08;
+          ctx.globalCompositeOperation = 'destination-in';
+          ctx.beginPath();
+          ctx.moveTo(radius, 0);
+          ctx.lineTo(w - radius, 0);
+          ctx.quadraticCurveTo(w, 0, w, radius);
+          ctx.lineTo(w, h - radius);
+          ctx.quadraticCurveTo(w, h, w - radius, h);
+          ctx.lineTo(radius, h);
+          ctx.quadraticCurveTo(0, h, 0, h - radius);
+          ctx.lineTo(0, radius);
+          ctx.quadraticCurveTo(0, 0, radius, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // Luxury: add gold glow effect
+        if (style === 'luxury') {
+          const w = canvas.width, h = canvas.height;
+          // Add subtle gold border glow
+          ctx.shadowColor = '#d4af37';
+          ctx.shadowBlur = 20;
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.15)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(4, 4, w-8, h-8);
+          ctx.shadowBlur = 0;
+        }
+
+        // Modern: add gradient overlay
+        if (style === 'modern') {
+          const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          gradient.addColorStop(0, fg);
+          gradient.addColorStop(1, '#8B6914');
+          // Apply subtle gradient (simplified)
+          ctx.globalCompositeOperation = 'source-atop';
+          ctx.fillStyle = 'rgba(255,255,255,0.05)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
+
+      // --- Save to history ---
+      function saveToHistory(url, size) {
+        const entry = {
+          url: url,
+          size: size,
+          date: new Date().toISOString(),
+          id: Date.now()
+        };
+        history.unshift(entry);
+        if (history.length > 20) history.pop();
+        localStorage.setItem('qrHistory', JSON.stringify(history));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (history.length === 0) {
+          historyList.innerHTML = '<span class="text-xs opacity-40">No QR codes generated yet.</span>';
+          return;
+        }
+        historyList.innerHTML = history.map((item, idx) => `
+          <div class="glass-card p-3 rounded-2xl flex items-center gap-3 text-sm">
+            <span class="text-xs opacity-50">${new Date(item.date).toLocaleDateString()}</span>
+            <span class="truncate max-w-[120px]">${item.url}</span>
+            <button class="text-gold text-xs hover:text-yellow-400" onclick="window.restoreHistory(${idx})"><i class="fas fa-rotate-right"></i></button>
+            <button class="text-red-400 text-xs hover:text-red-300" onclick="window.deleteHistory(${idx})"><i class="fas fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+
+      window.restoreHistory = function(idx) {
+        if (history[idx]) {
+          urlInput.value = history[idx].url;
+          generateQR();
+          showToast('📂 Restored from history');
+        }
+      };
+
+      window.deleteHistory = function(idx) {
+        history.splice(idx, 1);
+        localStorage.setItem('qrHistory', JSON.stringify(history));
+        renderHistory();
+        showToast('🗑️ Removed from history');
+      };
+
+      clearHistoryBtn.addEventListener('click', () => {
+        if (confirm('Clear all QR history?')) {
+          history = [];
+          localStorage.setItem('qrHistory', JSON.stringify(history));
+          renderHistory();
+          showToast('🗑️ History cleared');
+        }
+      });
+
+      // --- Download functions ---
+      function downloadQR(format) {
+        if (!currentCanvas) { showToast('⚠️ Generate a QR code first'); return; }
+        const canvas = currentCanvas;
+        const link = document.createElement('a');
+        link.download = `qr-code.${format === 'svg' ? 'svg' : format}`;
+
+        if (format === 'svg') {
+          // Simple SVG export: use canvas to SVG (fallback to PNG)
+          const svg = canvas.toDataURL('image/png');
+          link.href = svg;
+          link.download = 'qr-code.png';
+          showToast('📥 Downloading PNG (SVG fallback)');
+        } else {
+          const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+          link.href = canvas.toDataURL(mimeType, 1.0);
+          showToast(`📥 Downloading ${format.toUpperCase()}`);
+        }
+        link.click();
+      }
+
+      downloadPng.addEventListener('click', () => downloadQR('png'));
+      downloadJpg.addEventListener('click', () => downloadQR('jpg'));
+      downloadSvg.addEventListener('click', () => downloadQR('svg'));
+
+      // --- Generate on button click ---
+      generateBtn.addEventListener('click', generateQR);
+
+      // --- Enter key ---
+      urlInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') generateQR(); });
+
+      // --- Init ---
+      renderHistory();
+      // Auto-generate initial
+      setTimeout(generateQR, 300);
+      showToast('✨ Luxury QR Studio Pro ready', 1800);
+    })();
+  </script>
+</body>
+</html>
